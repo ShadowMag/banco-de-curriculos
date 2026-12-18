@@ -1,0 +1,7 @@
+*.db
+*.sqlite
+*.sqlite3
+.env
+uploads/*
+!uploads/index.php
+!uploads/.htaccess
