@@ -1,0 +1,42 @@
+CHECKLIST PARA SUBIR AO GITHUB — Banco de Currículos (portfólio)
+================================================================
+
+ANTES DE SUBIR
+[ ] Confira o nome do repositório: banco-de-curriculos
+[ ] Apague da sua pasta qualquer arquivo .db ou .sqlite que o sistema
+    tenha criado ao rodar (ex.: data/curriculos.db). Banco de dados
+    NUNCA sobe para o GitHub. Atenção: db.php é código e DEVE subir;
+    o que não sobe é o arquivo terminado em .db.
+[ ] Confira que o arquivo .gitignore está na pasta (ele pode estar
+    escondido no explorador de arquivos por começar com ponto).
+[ ] Apague qualquer currículo anexado de teste dentro da pasta uploads.
+    Currículo de verdade NUNCA sobe para o GitHub. Na pasta uploads só
+    devem subir index.php e .htaccess (os arquivos de proteção).
+
+NA HORA DE SUBIR (Add file -> Upload files)
+[ ] ARRASTE as pastas inteiras para a área de upload, junto com os
+    arquivos da raiz. Não selecione os arquivos um por um pelo botão,
+    porque assim as pastas se achatam e o sistema quebra.
+[ ] Estrutura que deve aparecer no repositório:
+      assets/style.css
+      data/index.php
+      uploads/index.php
+      uploads/.htaccess
+      includes/db.php
+      includes/helpers.php
+      index.php
+      README.md
+      DESCRICAO-GITHUB.txt
+      CHECKLIST-UPLOAD.txt
+      .gitignore
+[ ] Se o .gitignore não aparecer depois do upload, crie ele direto no
+    GitHub: Add file -> Create new file, nome ".gitignore", e cole o
+    conteúdo do arquivo da sua pasta.
+[ ] Termine clicando em "Commit changes". Sem o commit, o repositório
+    parece vazio.
+
+DEPOIS DE SUBIR
+[ ] Abra o repositório e confira as pastas assets, data e includes.
+[ ] Confirme que NÃO há nenhum arquivo .db lá dentro, nem nenhum
+    currículo anexado (PDF/Word/foto) dentro da pasta uploads.
+[ ] Confira se o README aparece na página inicial do repositório.

@@ -1,0 +1,329 @@
+/* Banco de Currículos — Sistema de Gestão de Candidatos (projeto de estudo/portfólio)
+   Letras grandes e alto contraste, para leitura confortável. */
+
+:root {
+  --azul: #0F2A44;
+  --azul-claro: #1B3F63;
+  --dourado: #C9A86A;
+  --fundo: #F4F6F9;
+  --branco: #FFFFFF;
+  --texto: #14202E;
+  --cinza: #4A5A6A;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 21px;
+  line-height: 1.5;
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+header.topo {
+  background: var(--azul);
+  color: var(--branco);
+  padding: 22px 20px;
+  text-align: center;
+  border-bottom: 6px solid var(--dourado);
+}
+
+header.topo h1 { margin: 0; font-size: 36px; }
+header.topo p { margin: 6px 0 0; font-size: 21px; color: #D9E4F0; }
+
+main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 24px 18px 60px;
+}
+
+.aviso {
+  background: #E3F2E4;
+  border: 3px solid #2E7D32;
+  color: #17451B;
+  border-radius: 14px;
+  padding: 16px 20px;
+  font-size: 22px;
+  font-weight: bold;
+  margin-bottom: 22px;
+}
+
+.erro {
+  background: #FBE7E7;
+  border: 3px solid #B3261E;
+  color: #6E120D;
+  border-radius: 14px;
+  padding: 16px 20px;
+  font-size: 22px;
+  font-weight: bold;
+  margin-bottom: 22px;
+}
+
+/* Contadores grandes */
+.contadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
+.contador {
+  background: var(--branco);
+  border: 3px solid var(--azul);
+  border-radius: 16px;
+  text-align: center;
+  padding: 14px 8px;
+}
+
+.contador .numero { font-size: 44px; font-weight: bold; color: var(--azul); display: block; }
+.contador .rotulo { font-size: 19px; color: var(--cinza); }
+
+/* Botões grandes */
+.botao {
+  display: inline-block;
+  background: var(--azul);
+  color: var(--branco);
+  font-size: 23px;
+  font-weight: bold;
+  padding: 16px 28px;
+  border: none;
+  border-radius: 14px;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: center;
+}
+
+.botao:hover, .botao:focus { background: var(--azul-claro); outline: 4px solid var(--dourado); }
+.botao.dourado { background: var(--dourado); color: #231A08; }
+.botao.verde { background: #1E7A34; }
+.botao.vermelho { background: #B3261E; }
+.botao.claro { background: var(--branco); color: var(--azul); border: 3px solid var(--azul); }
+.botao.grande { width: 100%; font-size: 26px; padding: 20px; }
+
+.acoes-topo { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 26px; }
+.acoes-topo .botao { flex: 1 1 240px; }
+
+/* Busca e filtros */
+.busca {
+  background: var(--branco);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 26px;
+  border: 2px solid #CBD6E2;
+}
+
+.busca label { font-weight: bold; font-size: 22px; display: block; margin-bottom: 10px; }
+
+.busca input[type="text"], .busca select {
+  width: 100%;
+  font-size: 23px;
+  padding: 16px;
+  border: 3px solid var(--azul);
+  border-radius: 12px;
+  margin-bottom: 16px;
+  background: var(--branco);
+  color: var(--texto);
+}
+
+.filtros { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 18px; }
+
+.filtro {
+  font-size: 20px;
+  font-weight: bold;
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: 3px solid var(--azul);
+  background: var(--branco);
+  color: var(--azul);
+  text-decoration: none;
+}
+
+.filtro.ativo { background: var(--azul); color: var(--branco); }
+
+/* Cartões de currículo */
+.cartao {
+  background: var(--branco);
+  border-radius: 18px;
+  border: 2px solid #CBD6E2;
+  border-left: 14px solid var(--azul);
+  padding: 22px;
+  margin-bottom: 22px;
+}
+
+.cartao h2 { margin: 0 0 6px; font-size: 32px; color: var(--azul); }
+.cartao .cargo { font-size: 25px; font-weight: bold; margin: 0 0 14px; }
+.cartao p { margin: 8px 0; font-size: 21px; }
+.cartao .rotulo { font-weight: bold; color: var(--cinza); }
+
+.selo {
+  display: inline-block;
+  font-size: 21px;
+  font-weight: bold;
+  padding: 8px 18px;
+  border-radius: 999px;
+  color: var(--branco);
+  margin-bottom: 12px;
+}
+
+.st-recebido { background: #1565C0; }
+.st-triagem { background: #6A4C00; }
+.st-entrevista { background: #6A1B9A; }
+.st-aprovada { background: #1E7A34; }
+.st-nao { background: #B3261E; }
+.st-reserva { background: #455A64; }
+
+.cartao.borda-recebido { border-left-color: #1565C0; }
+.cartao.borda-triagem { border-left-color: #B8860B; }
+.cartao.borda-entrevista { border-left-color: #6A1B9A; }
+.cartao.borda-aprovada { border-left-color: #1E7A34; }
+.cartao.borda-nao { border-left-color: #B3261E; }
+.cartao.borda-reserva { border-left-color: #455A64; }
+
+.exemplo-tag {
+  display: inline-block;
+  background: #FFF3CD;
+  border: 2px solid #B8860B;
+  color: #5C4300;
+  font-weight: bold;
+  border-radius: 10px;
+  padding: 4px 12px;
+  font-size: 19px;
+  margin-left: 10px;
+}
+
+.trocar-status { margin: 18px 0 6px; }
+.trocar-status p { font-weight: bold; margin-bottom: 10px; }
+.botoes-status { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.botoes-status button {
+  font-size: 20px;
+  font-weight: bold;
+  padding: 13px 18px;
+  border-radius: 12px;
+  border: 3px solid var(--azul);
+  background: var(--branco);
+  color: var(--azul);
+  cursor: pointer;
+}
+
+.botoes-status button.atual { background: var(--azul); color: var(--branco); }
+.botoes-status button:hover, .botoes-status button:focus { outline: 4px solid var(--dourado); }
+
+.acoes-cartao { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.acoes-cartao .botao, .acoes-cartao form { flex: 1 1 180px; }
+.acoes-cartao form .botao { width: 100%; }
+
+/* Formulários: poucos campos, bem grandes */
+form.formulario {
+  background: var(--branco);
+  border-radius: 18px;
+  border: 2px solid #CBD6E2;
+  padding: 26px 22px;
+}
+
+.campo { margin-bottom: 26px; }
+.campo label { display: block; font-size: 24px; font-weight: bold; margin-bottom: 10px; color: var(--azul); }
+.campo .dica { font-size: 19px; color: var(--cinza); margin-top: 6px; }
+
+.campo input[type="text"],
+.campo input[type="tel"],
+.campo input[type="date"],
+.campo input[type="password"],
+.campo select,
+.campo textarea {
+  width: 100%;
+  font-size: 24px;
+  padding: 16px;
+  border: 3px solid var(--azul);
+  border-radius: 12px;
+  background: var(--branco);
+  color: var(--texto);
+  font-family: inherit;
+}
+
+.campo input:focus, .campo select:focus, .campo textarea:focus {
+  outline: 4px solid var(--dourado);
+}
+
+.opcoes { display: flex; gap: 14px; flex-wrap: wrap; }
+
+.opcoes label {
+  flex: 1 1 160px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 24px;
+  font-weight: bold;
+  border: 3px solid var(--azul);
+  border-radius: 14px;
+  padding: 16px;
+  cursor: pointer;
+  color: var(--texto);
+}
+
+.opcoes input[type="radio"] { width: 30px; height: 30px; }
+
+.vazio {
+  background: var(--branco);
+  border-radius: 16px;
+  padding: 34px 22px;
+  text-align: center;
+  font-size: 24px;
+  border: 2px dashed var(--cinza);
+}
+
+footer {
+  text-align: center;
+  color: var(--cinza);
+  font-size: 18px;
+  padding: 20px;
+}
+
+@media (max-width: 640px) {
+  body { font-size: 20px; }
+  header.topo h1 { font-size: 30px; }
+  .cartao h2 { font-size: 28px; }
+  .botao { width: 100%; }
+  .acoes-cartao .botao, .acoes-cartao form { flex: 1 1 100%; }
+}
+
+/* Anexo do currículo: campo de arquivo bem grande e visível */
+.campo input[type="file"] {
+  width: 100%;
+  font-size: 23px;
+  padding: 20px 16px;
+  border: 3px dashed var(--azul);
+  border-radius: 12px;
+  background: #FFF8EC;
+  color: var(--texto);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.campo input[type="file"]:focus { outline: 4px solid var(--dourado); }
+
+.anexo-atual {
+  background: #EAF1F8;
+  border: 3px solid var(--azul);
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  font-size: 22px;
+}
+
+.anexo-atual p { margin: 8px 0; }
+
+.anexo-atual .remover-anexo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 23px;
+  font-weight: bold;
+  color: #B3261E;
+  cursor: pointer;
+  margin-top: 14px;
+}
+
+.anexo-atual .remover-anexo input[type="checkbox"] { width: 32px; height: 32px; }

@@ -1,0 +1,11 @@
+Nome sugerido do repositório:
+banco-de-curriculos
+
+Descrição curta (campo "Description" do GitHub):
+Sistema de gestão de currículos em PHP + SQLite, com letras grandes e cartões acessíveis — projeto de estudo com dados fictícios e login de demonstração.
+
+Tags sugeridas (Topics):
+php, sqlite, portfolio, acessibilidade, recrutamento, gestao-de-candidatos, crud, projeto-de-estudo
+
+Mensagem do primeiro commit:
+Banco de Currículos: sistema de gestão de candidatos em PHP + SQLite (projeto de estudo, dados fictícios)
