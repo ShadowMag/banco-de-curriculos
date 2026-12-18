@@ -1,27 +1,40 @@
 <?php
-// Banco de Currículos — Sistema de Gestão de Candidatos
-// Projeto de estudo/portfólio de Patricia Alves de Almeida, com dados fictícios.
-// Em uso real, dados de candidatos exigem cuidado e consentimento (LGPD).
+// Banco de Currículos — Ello Hotel Cristalina
+// Sistema pessoal da Patricia Alves de Almeida. Uso interno, só no computador dela.
+// Não publicar na internet: guarda dados pessoais de candidatas.
 
 // Proteção quando o sistema é aberto com o servidor embutido do PHP usando
 // este arquivo como roteador (comando completo no README): os currículos
 // anexados e o banco de dados nunca são entregues por link direto, e os
 // demais arquivos (CSS) são servidos normalmente.
 if (PHP_SAPI === 'cli-server') {
-    $caminhoPedido = urldecode((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH));
-    $arquivoPedido = realpath(__DIR__ . $caminhoPedido);
-    $pastaProtegida = str_starts_with($caminhoPedido, '/uploads/')
-        || str_starts_with($caminhoPedido, '/data/')
-        || ($arquivoPedido !== false && (str_starts_with($arquivoPedido, __DIR__ . '/uploads/')
-            || str_starts_with($arquivoPedido, __DIR__ . '/data/')));
+    // No Windows, __DIR__ e realpath() usam barras invertidas (C:\\...),
+    // enquanto a URL usa barras normais. Normalizar tudo para '/' antes de
+    // comparar, senão o CSS não é liberado e a tela abre sem estilo.
+    $caminhoPedido = str_replace('\\', '/', urldecode((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH)));
+    $baseSistema = rtrim(str_replace('\\', '/', __DIR__), '/');
+    $arquivoReal = realpath(__DIR__ . $caminhoPedido);
+    $arquivoPedido = $arquivoReal === false ? false : str_replace('\\', '/', $arquivoReal);
+    // Comparações em minúsculas: o Windows não diferencia maiúsculas em pastas.
+    $caminhoMinusculo = strtolower($caminhoPedido);
+    $arquivoMinusculo = $arquivoPedido === false ? false : strtolower($arquivoPedido);
+    $baseMinuscula = strtolower($baseSistema);
+    // Qualquer segmento uploads/data no caminho (inclui travessia tipo
+    // /assets/../data/...) é negado, mesmo se o arquivo ainda não existir.
+    $pastaProtegida = preg_match('#/(uploads|data)(/|$)#', $caminhoMinusculo) === 1
+        || preg_match('#(^|/)\.\.(/|$)#', $caminhoMinusculo) === 1
+        || ($arquivoMinusculo !== false && (str_starts_with($arquivoMinusculo, $baseMinuscula . '/uploads/')
+            || str_starts_with($arquivoMinusculo, $baseMinuscula . '/data/')));
     if ($pastaProtegida) {
         http_response_code(403);
         exit('Acesso negado.');
     }
-    if ($caminhoPedido !== '/' && $caminhoPedido !== '/index.php'
+    // Só a pasta assets/ (CSS) é entregue como arquivo comum. Todo o resto
+    // passa pelo sistema: anexo só após login, banco nunca por link direto.
+    if (str_starts_with($caminhoMinusculo, '/assets/')
         && $arquivoPedido !== false && is_file($arquivoPedido)
-        && str_starts_with($arquivoPedido, __DIR__ . '/')) {
-        return false; // arquivo comum (ex.: assets/style.css): o servidor entrega
+        && str_starts_with($arquivoMinusculo, $baseMinuscula . '/assets/')) {
+        return false; // assets/style.css: o servidor entrega
     }
 }
 
@@ -57,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pagina = 'login';
     }
 
-    if (!estaLogada() && $acao !== 'login') {
+    if (!estaLogada()) {
         redirecionar('index.php?p=login');
     }
 
@@ -69,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $cargoOutro = trim((string) ($_POST['cargo_outro'] ?? ''));
         $experiencia = ($_POST['experiencia'] ?? 'nao') === 'sim' ? 'sim' : 'nao';
         $experienciaDetalhe = trim((string) ($_POST['experiencia_detalhe'] ?? ''));
-        $mora = ($_POST['mora_na_cidade'] ?? 'sim') === 'sim' ? 'sim' : 'nao';
+        $mora = ($_POST['mora_cristalina'] ?? 'sim') === 'sim' ? 'sim' : 'nao';
         $bairro = trim((string) ($_POST['bairro_cidade'] ?? ''));
         $disponibilidade = trim((string) ($_POST['disponibilidade'] ?? ''));
         $data = (string) ($_POST['data_curriculo'] ?? date('Y-m-d'));
@@ -117,11 +130,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 try {
                     if ($id > 0) {
-                        $stmt = $pdo->prepare("UPDATE curriculos SET nome=?, telefone=?, cargo=?, cargo_outro=?, experiencia=?, experiencia_detalhe=?, mora_na_cidade=?, bairro_cidade=?, disponibilidade=?, data_curriculo=?, observacoes=?, status=?, anexo_arquivo=?, anexo_nome=?, anexo_tipo=?, anexo_tamanho=? WHERE id=?");
+                        $stmt = $pdo->prepare("UPDATE curriculos SET nome=?, telefone=?, cargo=?, cargo_outro=?, experiencia=?, experiencia_detalhe=?, mora_cristalina=?, bairro_cidade=?, disponibilidade=?, data_curriculo=?, observacoes=?, status=?, anexo_arquivo=?, anexo_nome=?, anexo_tipo=?, anexo_tamanho=? WHERE id=?");
                         $stmt->execute([$nome, $telefone, $cargo, $cargoOutro, $experiencia, $experienciaDetalhe, $mora, $bairro, $disponibilidade, $data, $observacoes, $status, $anexo['anexo_arquivo'], $anexo['anexo_nome'], $anexo['anexo_tipo'], $anexo['anexo_tamanho'], $id]);
                         aviso('Currículo de ' . $nome . ' atualizado.');
                     } else {
-                        $stmt = $pdo->prepare("INSERT INTO curriculos (nome, telefone, cargo, cargo_outro, experiencia, experiencia_detalhe, mora_na_cidade, bairro_cidade, disponibilidade, data_curriculo, observacoes, status, anexo_arquivo, anexo_nome, anexo_tipo, anexo_tamanho) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                        $stmt = $pdo->prepare("INSERT INTO curriculos (nome, telefone, cargo, cargo_outro, experiencia, experiencia_detalhe, mora_cristalina, bairro_cidade, disponibilidade, data_curriculo, observacoes, status, anexo_arquivo, anexo_nome, anexo_tipo, anexo_tamanho) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
                         $stmt->execute([$nome, $telefone, $cargo, $cargoOutro, $experiencia, $experienciaDetalhe, $mora, $bairro, $disponibilidade, $data, $observacoes, $status, $anexo['anexo_arquivo'], $anexo['anexo_nome'], $anexo['anexo_tipo'], $anexo['anexo_tamanho']]);
                         aviso('Currículo de ' . $nome . ' guardado.');
                     }
@@ -245,7 +258,7 @@ function cabecalho(string $titulo): void
     echo '<title>' . e($titulo) . ' — Banco de Currículos</title>';
     echo '<link rel="stylesheet" href="assets/style.css"></head><body>';
     echo '<header class="topo"><h1>Banco de Currículos</h1>';
-    echo '<p>Projeto de estudo/portfólio — dados fictícios de demonstração</p></header><main>';
+    echo '<p>Ello Hotel Cristalina — uso pessoal da Patricia</p></header><main>';
     if (!empty($_SESSION['aviso'])) {
         echo '<div class="aviso">' . e($_SESSION['aviso']) . '</div>';
         unset($_SESSION['aviso']);
@@ -254,13 +267,12 @@ function cabecalho(string $titulo): void
 
 function rodape(): void
 {
-    echo '</main><footer>Projeto de estudo de Patricia Alves de Almeida — nenhum dado real de candidato nesta demonstração.</footer></body></html>';
+    echo '</main><footer>Sistema pessoal da Patricia — dados guardados só neste computador.</footer></body></html>';
 }
 
 // ---------- Telas ----------
 if ($pagina === 'login') {
     cabecalho('Entrar');
-    echo '<div class="aviso">Demonstração de portfólio — entre com o usuário <strong>admin</strong> e a senha <strong>admin123</strong>. Os currículos exibidos são fictícios.</div>';
     if ($erro) echo '<div class="erro">' . e($erro) . '</div>';
     echo '<form class="formulario" method="post">';
     echo campoCsrf();
@@ -278,7 +290,7 @@ if ($pagina === 'login') {
 if ($pagina === 'novo' || $pagina === 'editar') {
     $c = [
         'id' => 0, 'nome' => '', 'telefone' => '', 'cargo' => 'Camareira', 'cargo_outro' => '',
-        'experiencia' => 'nao', 'experiencia_detalhe' => '', 'mora_na_cidade' => 'sim',
+        'experiencia' => 'nao', 'experiencia_detalhe' => '', 'mora_cristalina' => 'sim',
         'bairro_cidade' => '', 'disponibilidade' => '', 'data_curriculo' => date('Y-m-d'),
         'observacoes' => '', 'status' => 'Recebido',
         'anexo_arquivo' => '', 'anexo_nome' => '', 'anexo_tipo' => '', 'anexo_tamanho' => 0,
@@ -308,7 +320,7 @@ if ($pagina === 'novo' || $pagina === 'editar') {
     echo '<input id="nome" name="nome" type="text" required value="' . e($c['nome']) . '"></div>';
 
     echo '<div class="campo"><label for="telefone">Telefone / WhatsApp</label>';
-    echo '<input id="telefone" name="telefone" type="tel" placeholder="(00) 90000-0000" value="' . e($c['telefone']) . '"></div>';
+    echo '<input id="telefone" name="telefone" type="tel" placeholder="(61) 99999-9999" value="' . e($c['telefone']) . '"></div>';
 
     echo '<div class="campo"><label for="cargo">Cargo pretendido</label><select id="cargo" name="cargo">';
     foreach (CARGOS as $cargo) {
@@ -326,18 +338,18 @@ if ($pagina === 'novo' || $pagina === 'editar') {
     echo '</div></div>';
 
     echo '<div class="campo"><label for="experiencia_detalhe">Experiência: onde e quanto tempo?</label>';
-    echo '<input id="experiencia_detalhe" name="experiencia_detalhe" type="text" placeholder="Ex.: 2 anos na função" value="' . e($c['experiencia_detalhe']) . '"></div>';
+    echo '<input id="experiencia_detalhe" name="experiencia_detalhe" type="text" placeholder="Ex.: 2 anos em hotel" value="' . e($c['experiencia_detalhe']) . '"></div>';
 
-    echo '<div class="campo"><label>Mora na cidade da vaga?</label><div class="opcoes">';
-    echo '<label><input type="radio" name="mora_na_cidade" value="sim"' . ($c['mora_na_cidade'] === 'sim' ? ' checked' : '') . '> Sim</label>';
-    echo '<label><input type="radio" name="mora_na_cidade" value="nao"' . ($c['mora_na_cidade'] !== 'sim' ? ' checked' : '') . '> Não</label>';
+    echo '<div class="campo"><label>Mora em Cristalina?</label><div class="opcoes">';
+    echo '<label><input type="radio" name="mora_cristalina" value="sim"' . ($c['mora_cristalina'] === 'sim' ? ' checked' : '') . '> Sim</label>';
+    echo '<label><input type="radio" name="mora_cristalina" value="nao"' . ($c['mora_cristalina'] !== 'sim' ? ' checked' : '') . '> Não</label>';
     echo '</div></div>';
 
     echo '<div class="campo"><label for="bairro_cidade">Bairro ou cidade</label>';
     echo '<input id="bairro_cidade" name="bairro_cidade" type="text" value="' . e($c['bairro_cidade']) . '"></div>';
 
     echo '<div class="campo"><label for="disponibilidade">Disponibilidade de horário / escala</label>';
-    echo '<input id="disponibilidade" name="disponibilidade" type="text" placeholder="Ex.: escala 5x2, turno da manhã" value="' . e($c['disponibilidade']) . '"></div>';
+    echo '<input id="disponibilidade" name="disponibilidade" type="text" placeholder="Ex.: escala 5x2, 07:30 às 16:54" value="' . e($c['disponibilidade']) . '"></div>';
 
     echo '<div class="campo"><label for="data_curriculo">Data em que o currículo chegou</label>';
     echo '<input id="data_curriculo" name="data_curriculo" type="date" required value="' . e($c['data_curriculo']) . '"></div>';
@@ -497,7 +509,7 @@ foreach ($curriculos as $c) {
     echo '<p><span class="rotulo">Experiência:</span> ' . ($c['experiencia'] === 'sim' ? 'Sim' : 'Não');
     if ($c['experiencia_detalhe'] !== '') echo ' — ' . e($c['experiencia_detalhe']);
     echo '</p>';
-    echo '<p><span class="rotulo">Mora na cidade:</span> ' . ($c['mora_na_cidade'] === 'sim' ? 'Sim' : 'Não');
+    echo '<p><span class="rotulo">Mora em Cristalina:</span> ' . ($c['mora_cristalina'] === 'sim' ? 'Sim' : 'Não');
     if ($c['bairro_cidade'] !== '') echo ' — ' . e($c['bairro_cidade']);
     echo '</p>';
     if ($c['disponibilidade'] !== '') {
